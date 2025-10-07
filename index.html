@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Sınıf Doğal Sayılar Testi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #f0f2f5; /* Açık arkaplan rengi */
+        }
+        .notebook-paper {
+            background-color: #ffffff;
+            border: 12px solid #8B4513; /* Ahşap çerçeve */
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2), inset 0 0 15px rgba(0,0,0,0.3);
+            color: #1f2937; /* Koyu metin rengi */
+            /* Kareli defter arkaplanı */
+            background-image:
+                linear-gradient(rgba(59, 130, 246, 0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.2) 1px, transparent 1px);
+            background-size: 25px 25px;
+        }
+        .option-btn {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.8); /* Hafif şeffaf arkaplan */
+            border: 2px solid #e5e7eb;
+            border-radius: 1rem;
+            padding: 0.5rem;
+            text-align: left;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: scale(1.03);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-color: #9ca3af;
+        }
+         .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+        .option-letter {
+            width: 2.75rem;
+            height: 2.75rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white;
+            margin-right: 1rem;
+            flex-shrink: 0;
+            transition: background-color 0.2s ease-in-out;
+        }
+        .option-text {
+            font-weight: 500;
+            font-size: 1.1rem;
+            line-height: 1.4;
+            color: #1f2937;
+        }
+        
+        /* Color classes */
+        .option-color-1 .option-letter { background-color: #f59e0b; } /* amber-500 */
+        .option-color-1:hover:not(:disabled) { border-color: #f59e0b; }
+        .option-color-2 .option-letter { background-color: #3b82f6; } /* blue-500 */
+        .option-color-2:hover:not(:disabled) { border-color: #3b82f6; }
+        .option-color-3 .option-letter { background-color: #ec4899; } /* pink-500 */
+        .option-color-3:hover:not(:disabled) { border-color: #ec4899; }
+        .option-color-4 .option-letter { background-color: #84cc16; } /* lime-500 */
+        .option-color-4:hover:not(:disabled) { border-color: #84cc16; }
+
+        .correct {
+            background-color: #f0fdf4;
+            border-color: #22c55e !important;
+        }
+        .correct .option-letter { background-color: #22c55e; }
+        .incorrect {
+            background-color: #fef2f2;
+            border-color: #ef4444 !important;
+        }
+        .incorrect .option-letter { background-color: #ef4444; }
+
+        .feedback-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            padding: 2rem 4rem;
+            border-radius: 1rem;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.3s ease-in-out;
+            z-index: 50;
+            pointer-events: none;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+        }
+        .feedback-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-container" class="notebook-paper w-full max-w-2xl p-6 md:p-8 text-center">
+        <!-- Başlık ve Canlar -->
+        <div class="flex justify-between items-center mb-6">
+            <div id="lives" class="flex gap-2 text-3xl md:text-4xl">
+                <!-- Canlar JS ile eklenecek -->
+            </div>
+            <div id="progress" class="text-xl md:text-2xl font-bold">
+                Soru <span id="current-question-num">1</span> / 12
+            </div>
+        </div>
+
+        <!-- Soru Alanı -->
+        <div id="question-container" class="mb-8">
+            <p id="question-text" class="text-2xl md:text-3xl min-h-[100px] flex items-center justify-center"></p>
+        </div>
+
+        <!-- Seçenekler -->
+        <div id="options-container" class="grid grid-cols-1 gap-4">
+            <!-- Seçenekler JS ile eklenecek -->
+        </div>
+    </div>
+
+    <!-- Sonuç Ekranı -->
+    <div id="result-container" class="hidden notebook-paper w-full max-w-2xl p-8 text-center">
+        <h2 class="text-4xl font-bold mb-4 text-gray-800">Test Bitti!</h2>
+        <div id="stars" class="flex justify-center gap-4 text-6xl mb-6">
+            <!-- Yıldızlar JS ile eklenecek -->
+        </div>
+        <p class="text-2xl mb-2">Toplam Puanın:</p>
+        <p id="score" class="text-5xl font-bold mb-8 text-blue-600"></p>
+        <button id="restart-btn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg text-2xl transition-transform transform hover:scale-105">
+            Yeniden Başla
+        </button>
+    </div>
+
+    <!-- Doğru/Yanlış Bildirimleri -->
+    <div id="correct-feedback" class="feedback-popup bg-green-500 bg-opacity-90">DOĞRU! 🎉</div>
+    <div id="incorrect-feedback" class="feedback-popup bg-red-500 bg-opacity-90">YANLIŞ! 😞</div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Okunuşu 'yedi bin üç yüz beş' olan sayı hangisidir?",
+                options: ["7350", "7035", "7305", "735"],
+                answer: "7305"
+            },
+            {
+                question: "9283 sayısının onlar basamağındaki rakamın basamak değeri kaçtır?",
+                options: ["8", "800", "80", "83"],
+                answer: "80"
+            },
+            {
+                question: "'5000 + 60 + 1' şeklinde çözümlenen sayı hangisidir?",
+                options: ["5610", "5061", "5601", "516"],
+                answer: "5061"
+            },
+            {
+                question: "6178 sayısını en yakın onluğa yuvarladığımızda hangi sayıyı elde ederiz?",
+                options: ["6170", "6180", "6200", "6100"],
+                answer: "6180"
+            },
+            {
+                question: "Aşağıdaki sayılardan hangisi en küçüktür?",
+                options: ["3456", "3546", "3465", "3564"],
+                answer: "3456"
+            },
+            {
+                question: "1, 9, 0, 5 rakamları kullanılarak yazılabilecek dört basamaklı en büyük tek sayı kaçtır?",
+                options: ["9501", "9510", "9105", "9051"],
+                answer: "9501"
+            },
+            {
+                question: "450 - 475 - 500 - ? - 550 sayı örüntüsünde '?' yerine hangi sayı gelmelidir?",
+                options: ["505", "515", "520", "525"],
+                answer: "525"
+            },
+            {
+                question: "2852 sayısının en yakın yüzlüğe yuvarlanmış hali hangisidir?",
+                options: ["2800", "2850", "2900", "3000"],
+                answer: "2900"
+            },
+            {
+                question: "'3070' sayısının okunuşu aşağıdakilerden hangisidir?",
+                options: ["Üç bin yetmiş", "Üç bin yedi", "Otuz bin yetmiş", "Üç yüz yetmiş"],
+                answer: "Üç bin yetmiş"
+            },
+            {
+                question: "Hangi seçenekteki sayıların sıralaması 'küçükten büyüğe' doğrudur?",
+                options: ["8123 < 8213 < 8132", "7564 < 7546 < 7654", "1098 < 1809 < 1890", "2345 > 2435 > 2543"],
+                answer: "1098 < 1809 < 1890"
+            },
+            {
+                question: "Yüzler basamağı 6, binler basamağı 4 olan dört basamaklı en küçük sayı kaçtır?",
+                options: ["4600", "4699", "4601", "6400"],
+                answer: "4600"
+            },
+            {
+                question: "'8B32 < 8432' karşılaştırmasında B yerine yazılabilecek en büyük rakam kaçtır?",
+                options: ["5", "4", "3", "2"],
+                answer: "3"
+            }
+        ];
+
+        // --- GERİ KALAN JAVASCRIPT KODU DEĞİŞMEDİ ---
+
+        const quizContainer = document.getElementById('quiz-container');
+        const resultContainer = document.getElementById('result-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const livesContainer = document.getElementById('lives');
+        const progressText = document.getElementById('progress');
+        const currentQuestionNumSpan = document.getElementById('current-question-num');
+        const scoreText = document.getElementById('score');
+        const starsContainer = document.getElementById('stars');
+        const restartBtn = document.getElementById('restart-btn');
+        const correctFeedback = document.getElementById('correct-feedback');
+        const incorrectFeedback = document.getElementById('incorrect-feedback');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let lives = 4;
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            lives = 4;
+            quizContainer.style.display = 'block';
+            resultContainer.classList.add('hidden');
+            updateLives();
+            showQuestion();
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function showQuestion() {
+            optionsContainer.innerHTML = '';
+            
+            if (currentQuestionIndex >= quizData.length) {
+                showResult();
+                return;
+            }
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.innerText = currentQuestion.question;
+            currentQuestionNumSpan.innerText = currentQuestionIndex + 1;
+            
+            let shuffledOptions = [...currentQuestion.options];
+            shuffleArray(shuffledOptions);
+            
+            const optionLetters = ['A', 'B', 'C', 'D'];
+            const optionColors = ['option-color-1', 'option-color-2', 'option-color-3', 'option-color-4'];
+
+            shuffledOptions.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.classList.add('option-btn', optionColors[index]);
+                button.dataset.option = option;
+
+                button.innerHTML = `
+                    <span class="option-letter">${optionLetters[index]}</span>
+                    <span class="option-text">${option}</span>
+                `;
+                
+                button.addEventListener('click', () => selectAnswer(button));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(button) {
+            const selectedOption = button.dataset.option;
+            const isCorrect = selectedOption === quizData[currentQuestionIndex].answer;
+            
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                score++;
+                button.classList.add('correct');
+                showFeedback(true);
+            } else {
+                lives--;
+                button.classList.add('incorrect');
+                updateLives();
+                showFeedback(false);
+                
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    if (btn.dataset.option === quizData[currentQuestionIndex].answer) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                if (lives > 0) {
+                    currentQuestionIndex++;
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 2000);
+        }
+        
+        function showFeedback(isCorrect) {
+            const feedbackEl = isCorrect ? correctFeedback : incorrectFeedback;
+            feedbackEl.classList.add('show');
+            setTimeout(() => {
+                feedbackEl.classList.remove('show');
+            }, 1500);
+        }
+
+        function updateLives() {
+            livesContainer.innerHTML = '';
+            for (let i = 0; i < 4; i++) {
+                const heart = document.createElement('span');
+                heart.innerText = i < lives ? '❤️' : '🤍';
+                livesContainer.appendChild(heart);
+            }
+        }
+
+        function showResult() {
+            quizContainer.style.display = 'none';
+            resultContainer.classList.remove('hidden');
+            
+            scoreText.innerText = `${score} / 12`;
+
+            starsContainer.innerHTML = '';
+            let starCount = 0;
+            if (score >= 11) starCount = 3;
+            else if (score >= 7) starCount = 2;
+            else if (score >= 4) starCount = 1;
+            
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('span');
+                star.innerText = i < starCount ? '⭐' : '☆';
+                star.style.transition = `transform 0.5s ease ${i * 0.2}s, color 0.5s ease ${i * 0.2}s`;
+                starsContainer.appendChild(star);
+            }
+
+            setTimeout(() => {
+                document.querySelectorAll('#stars span').forEach(s => {
+                    s.style.transform = 'scale(1.2)';
+                    if(s.innerText === '⭐') s.style.color = '#facc15';
+                });
+            }, 100);
+        }
+
+        restartBtn.addEventListener('click', startQuiz);
+        
+        startQuiz();
+    </script>
+
+</body>
+</html>
+
